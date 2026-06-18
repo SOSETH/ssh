@@ -146,3 +146,8 @@ AllowGroups {{ sshd_restriction_group }}
 {% if ansible_distribution == "Debian" %}
 DebianBanner yes
 {% endif %}
+
+# Include host-specific Match blocks (not covered by Ansible).
+# As of 18 Jun 2026, this is used on stor-1.sos.ethz.ch to enable password auth
+# only for requests from files.sos.ethz.ch (by IP address).
+Include /etc/ssh/sshd_config.d/conditionals
