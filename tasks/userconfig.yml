@@ -1,4 +1,8 @@
 ---
+- name: Reset key_path for this user
+  ansible.builtin.set_fact:
+    key_path: ""
+
 - name: Set key_path
   ansible.builtin.set_fact:
     key_path: "{{ item.key_path }}"
@@ -39,7 +43,7 @@
       ansible.posix.authorized_key:
         user: "{{ item.name }}"
         key: "{{ ssh_pubkeys_string }}"
-        path: "{{ omit if key_path is undefined else key_path }}"
+        path: "{{ key_path | default(omit, true) }}"
         exclusive: true
 
 - name: "Add authorized keys for user (non-exclusive mode): {{ item.name }}"
@@ -47,7 +51,7 @@
   ansible.posix.authorized_key:
     user: "{{ item.name }}"
     key: "{{ lookup('file', ssh_user_key_loc + '/' + item2 + '.pub') }}"
-    path: "{{ omit if key_path is undefined else key_path }}"
+    path: "{{ key_path | default(omit, true) }}"
   with_items: "{{ item.authorized_keys }}"
   loop_control:
     loop_var: item2
